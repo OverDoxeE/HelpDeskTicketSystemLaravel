@@ -1,0 +1,35 @@
+@extends('layouts.app')
+
+@section('title', 'Moje zgłoszenia')
+
+@section('content')
+    <h1>Moje zgłoszenia</h1>
+    <p><a class="button" href="{{ route('tickets.create') }}">Dodaj zgłoszenie</a></p>
+
+    @if ($tickets->isEmpty())
+        <p>Nie masz jeszcze zgłoszeń.</p>
+    @else
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Temat</th>
+                        <th scope="col">Opis</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Data dodania</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($tickets as $ticket)
+                        <tr>
+                            <td>{{ $ticket->title }}</td>
+                            <td class="description">{{ $ticket->description }}</td>
+                            <td>{{ $ticket->status }}</td>
+                            <td>{{ $ticket->created_at->format('d.m.Y H:i') }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+@endsection
