@@ -14,14 +14,14 @@
             <nav aria-label="Menu główne">
                 @if (auth()->check())
                     @if (auth()->user()->role === 'USER')
-                        <a href="{{ url('/my-tickets') }}">Moje zgłoszenia</a>
-                        <a href="{{ url('/my-tickets/create') }}">Nowe zgłoszenie</a>
+                        <a href="{{ route('tickets.mine') }}">Moje zgłoszenia</a>
+                        <a href="{{ route('tickets.create') }}">Nowe zgłoszenie</a>
                     @endif
                     @if (auth()->user()->role === 'TECHNICIAN')
-                        <a href="{{ url('/tickets') }}">Wszystkie zgłoszenia</a>
+                        <a href="{{ route('tickets.index') }}">Wszystkie zgłoszenia</a>
                     @endif
                     @if (auth()->user()->role === 'ADMIN')
-                        <a href="{{ url('/users') }}">Użytkownicy</a>
+                        <a href="{{ route('users.index') }}">Użytkownicy</a>
                     @endif
 
                     <form method="POST" action="{{ route('logout') }}" class="inline-form">

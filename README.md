@@ -1,59 +1,36 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# HelpDesk
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Prosty projekt zaliczeniowy do zgłaszania i obsługi problemów informatycznych. Używa Laravel 12, PHP 8.2+, MariaDB z XAMPP, Eloquent, migracji, sesji, widoków Blade oraz zwykłego HTML i CSS.
 
-## About Laravel
+Role:
+- **USER** — rejestruje konto, dodaje i przegląda własne zgłoszenia (`/my-tickets`).
+- **TECHNICIAN** — widzi wszystkie zgłoszenia i zmienia ich status: Nowe, W trakcie, Zamknięte (`/tickets`).
+- **ADMIN** — dodaje, przegląda, edytuje i usuwa użytkowników oraz zmienia ich role (`/users`).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Uruchomienie na Windows
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Przygotuj XAMPP z PHP co najmniej 8.2 oraz Composer 2. Dodaj katalog PHP (np. `C:\xampp\php`) do PATH. PHP musi mieć włączone rozszerzenia wymagane przez Laravel, w tym `pdo_mysql`, `mbstring`, `openssl` i `fileinfo`. Do testów na SQLite włącz również `pdo_sqlite`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Uruchom moduł MySQL/MariaDB w XAMPP. Utwórz w phpMyAdmin pustą bazę `wsb_2026_nazwa_grupy`, z kodowaniem `utf8mb4_unicode_ci`. Aby otworzyć phpMyAdmin przez XAMPP, uruchom również Apache; sama aplikacja z `php artisan serve` go nie wymaga.
+2. Otwórz terminal w katalogu projektu i skopiuj konfigurację: `Copy-Item .env.example .env` (PowerShell).
+3. W `.env` ustaw dane bazy; nazwę zmień zgodnie z oznaczeniem grupy:
 
-## Learning Laravel
+   ```dotenv
+   DB_CONNECTION=mariadb
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=wsb_2026_nazwa_grupy
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+   Pozostaw `SESSION_DRIVER=file`, `CACHE_STORE=file` i `QUEUE_CONNECTION=sync`.
+4. Zainstaluj zależności poleceniem `composer install`, jeśli nie ma katalogu `vendor`. Następnie wykonaj `php artisan key:generate` i `php artisan migrate`.
+5. W lokalnym `.env` wpisz `ADMIN_NAME`, `ADMIN_EMAIL` i `ADMIN_PASSWORD` (własne hasło, minimum 8 znaków). Wartości zawierające spacje zapisz w cudzysłowie. Wykonaj `php artisan db:seed`. Seeder tworzy administratora tylko wtedy, gdy podany e-mail nie istnieje; ponowne wykonanie nie zmienia istniejącego konta ani jego hasła. Po utworzeniu konta usuń wartość `ADMIN_PASSWORD` z `.env`. Nie dodawaj `.env` do Gita.
+6. Wykonaj `php artisan serve` i otwórz **http://127.0.0.1:8000**. Zaloguj się jako administrator i dodaj konto technika. Publiczna rejestracja tworzy wyłącznie konta USER. Jeśli na Windows serwer zgłasza błąd nasłuchiwania mimo wolnego portu, spróbuj `php artisan serve --no-reload`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Projekt może znajdować się poza `htdocs`. Nie wymaga Node.js, npm, Vite ani zasobów z CDN.
 
-## Laravel Sponsors
+Do sprawdzenia projektu użyj `php artisan route:list`, `php artisan migrate:status` i `php artisan test`. Testy domyślnie korzystają z oddzielnej bazy SQLite w pamięci, więc nie zmieniają danych lokalnej MariaDB.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Po wcześniejszym wykonaniu `composer install` aplikacja może działać bez Internetu. Archiwum na Moodle powinno pomijać `vendor` i `node_modules`; na nowym komputerze zależności Composer trzeba przygotować przed pracą offline.
