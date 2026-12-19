@@ -27,17 +27,21 @@
                             <td>{{ $ticket->user->name }}<br>{{ $ticket->user->email }}</td>
                             <td>{{ $ticket->created_at->format('d.m.Y H:i') }}</td>
                             <td>
-                                <form method="POST" action="{{ route('tickets.update', $ticket) }}" class="status-form">
-                                    @csrf
-                                    @method('PUT')
-                                    <label for="status-{{ $ticket->id }}">Status zgłoszenia</label>
-                                    <select id="status-{{ $ticket->id }}" name="status" required>
-                                        @foreach (['Nowe', 'W trakcie', 'Zamknięte'] as $status)
-                                            <option value="{{ $status }}" @if ($ticket->status === $status) selected @endif>{{ $status }}</option>
-                                        @endforeach
-                                    </select>
-                                    <button type="submit">Zapisz</button>
-                                </form>
+                                @if (auth()->user()->role === 'TECHNICIAN')
+                                    <form method="POST" action="{{ route('tickets.update', $ticket) }}" class="status-form">
+                                        @csrf
+                                        @method('PUT')
+                                        <label for="status-{{ $ticket->id }}">Status zgłoszenia</label>
+                                        <select id="status-{{ $ticket->id }}" name="status" required>
+                                            @foreach (['Nowe', 'W trakcie', 'Zamknięte'] as $status)
+                                                <option value="{{ $status }}" @selected($ticket->status === $status)>{{ $status }}</option>
+                                            @endforeach
+                                        </select>
+                                        <button type="submit">Zapisz</button>
+                                    </form>
+                                @else
+                                    {{ $ticket->status }}
+                                @endif
                             </td>
                         </tr>
                     @endforeach

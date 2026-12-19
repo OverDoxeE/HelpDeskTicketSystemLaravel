@@ -9,7 +9,7 @@
         @include('users._form', ['editing' => false])
         <div class="form-actions">
             <button class="button" type="submit">Dodaj użytkownika</button>
-            <a href="{{ route('users.index') }}">Anuluj</a>
+            <a href="{{ route('users.index') }}">Wróć do listy użytkowników</a>
         </div>
     </form>
 @endsection

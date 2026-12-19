@@ -15,7 +15,7 @@
 
         <div class="form-actions">
             <button type="submit">Dodaj zgłoszenie</button>
-            <a href="{{ route('tickets.mine') }}">Anuluj</a>
+            <a href="{{ route('tickets.mine') }}">Wróć do moich zgłoszeń</a>
         </div>
     </form>
 @endsection

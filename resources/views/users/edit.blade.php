@@ -10,7 +10,7 @@
         @include('users._form', ['editing' => true])
         <div class="form-actions">
             <button class="button" type="submit">Zapisz zmiany</button>
-            <a href="{{ route('users.show', $user) }}">Anuluj</a>
+            <a href="{{ route('users.index') }}">Wróć do listy użytkowników</a>
         </div>
     </form>
 @endsection

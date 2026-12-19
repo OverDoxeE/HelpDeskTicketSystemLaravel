@@ -26,10 +26,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/my-tickets', [TicketController::class, 'store'])->name('tickets.store');
     });
 
-    Route::middleware('role:TECHNICIAN')->group(function () {
-        Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
-        Route::put('/tickets/{ticket}', [TicketController::class, 'update'])->name('tickets.update');
-    });
+    Route::get('/tickets', [TicketController::class, 'index'])
+        ->middleware('role:TECHNICIAN,ADMIN')->name('tickets.index');
+    Route::put('/tickets/{ticket}', [TicketController::class, 'update'])
+        ->middleware('role:TECHNICIAN')->name('tickets.update');
 
     Route::middleware('role:ADMIN')->group(function () {
         Route::get('/users', [UserController::class, 'index'])->name('users.index');

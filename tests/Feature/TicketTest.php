@@ -98,11 +98,15 @@ class TicketTest extends TestCase
             'status' => 'Nowe',
         ]);
 
-        foreach (['USER', 'ADMIN'] as $role) {
-            $account = $this->createUser($role, strtolower($role).'@example.com');
-            $this->actingAs($account)->get('/tickets')->assertForbidden();
-            $this->put('/tickets/'.$ticket->id, ['status' => 'Zamknięte'])->assertForbidden();
-        }
+        $this->actingAs($user)->get('/tickets')->assertForbidden();
+        $this->put('/tickets/'.$ticket->id, ['status' => 'Zamknięte'])->assertForbidden();
+
+        $admin = $this->createUser('ADMIN', 'admin@example.com');
+        $this->actingAs($admin)->get('/users')->assertOk()->assertSee(route('tickets.index'));
+        $this->get('/tickets')->assertOk()
+            ->assertSee($ticket->title)->assertSee($user->email)->assertSee($ticket->status)
+            ->assertDontSee(route('tickets.update', $ticket));
+        $this->put('/tickets/'.$ticket->id, ['status' => 'Zamknięte'])->assertForbidden();
 
         foreach (['TECHNICIAN', 'ADMIN'] as $role) {
             $account = $this->createUser($role, 'creator-'.strtolower($role).'@example.com');
