@@ -14,6 +14,7 @@ return [
     'email' => 'Podaj poprawny adres e-mail.',
     'unique' => 'Podany :attribute jest już zajęty.',
     'confirmed' => 'Potwierdzenie pola :attribute nie jest zgodne.',
+    'current_password' => 'Aktualne hasło jest nieprawidłowe.',
     'in' => 'Wybrana wartość pola :attribute jest nieprawidłowa.',
     'min' => [
         'string' => 'Pole :attribute musi mieć co najmniej :min znaków.',
@@ -27,6 +28,7 @@ return [
         'login' => 'login lub e-mail',
         'email' => 'e-mail',
         'password' => 'hasło',
+        'current_password' => 'aktualne hasło',
         'role' => 'rola',
         'title' => 'temat',
         'description' => 'opis',

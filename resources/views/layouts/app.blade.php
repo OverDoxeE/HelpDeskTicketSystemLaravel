@@ -23,6 +23,7 @@
                         <a href="{{ route('tickets.index') }}">Zgłoszenia</a>
                     @endif
 
+                    <a href="{{ route('account') }}">Moje konto</a>
                     <form method="POST" action="{{ route('logout') }}" class="inline-form">
                         @csrf
                         <button type="submit">Wyloguj</button>

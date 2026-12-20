@@ -16,9 +16,10 @@ class AuthenticationTest extends TestCase
         $this->get('/login')->assertOk();
         $this->get('/register')->assertOk();
 
-        foreach (['/dashboard', '/my-tickets', '/my-tickets/create', '/tickets', '/users'] as $url) {
+        foreach (['/dashboard', '/my-tickets', '/my-tickets/create', '/tickets', '/users', '/account'] as $url) {
             $this->get($url)->assertRedirect('/login');
         }
+        $this->put('/account/password', [])->assertRedirect('/login');
     }
 
     public function test_registration_always_creates_a_user_with_a_hashed_password(): void
@@ -114,6 +115,54 @@ class AuthenticationTest extends TestCase
         ])->assertSessionHasErrors();
 
         $this->assertGuest();
+    }
+
+    public function test_each_role_can_change_its_own_password_and_log_in_with_the_new_one(): void
+    {
+        foreach (['USER', 'TECHNICIAN', 'ADMIN'] as $role) {
+            $user = $this->createUser($role, strtolower($role).'@example.com');
+            $this->actingAs($user)->get('/account')->assertOk()->assertSee('Aktualne hasło')->assertSee($user->username);
+            $this->put('/account/password', [
+                'current_password' => 'bezpieczne123', 'password' => 'innehaslo123',
+                'password_confirmation' => 'innehaslo123',
+            ])->assertRedirect('/account')->assertSessionHas('status');
+            $this->post('/logout');
+            $this->post('/login', ['login' => $user->email, 'password' => 'bezpieczne123'])->assertSessionHasErrors('login');
+            $this->assertGuest();
+            $this->post('/login', ['login' => $user->username, 'password' => 'innehaslo123'])->assertRedirect('/dashboard');
+            $this->assertAuthenticatedAs($user);
+            $this->post('/logout');
+        }
+    }
+
+    public function test_change_requires_the_current_password_and_a_confirmed_new_password(): void
+    {
+        $user = $this->createUser('USER', 'anna@example.com');
+        $originalHash = $user->password;
+        $this->actingAs($user);
+        $valid = [
+            'current_password' => 'bezpieczne123', 'password' => 'innehaslo123', 'password_confirmation' => 'innehaslo123',
+        ];
+        $this->put('/account/password', ['current_password' => 'blednehaslo'] + $valid)->assertSessionHasErrors('current_password');
+        $this->put('/account/password', ['password_confirmation' => 'literowka'] + $valid)->assertSessionHasErrors('password');
+        $this->put('/account/password', ['password' => 'krótko', 'password_confirmation' => 'krótko'] + $valid)
+            ->assertSessionHasErrors('password');
+        $this->put('/account/password', ['password' => 'bezpieczne123', 'password_confirmation' => 'bezpieczne123'] + $valid)
+            ->assertSessionHasErrors('password');
+        $this->assertSame($originalHash, $user->fresh()->password);
+    }
+
+    public function test_account_form_changes_only_the_signed_in_users_password(): void
+    {
+        $user = $this->createUser('USER', 'anna@example.com');
+        $other = $this->createUser('USER', 'jan@example.com');
+        $this->actingAs($user)->put('/account/password', [
+            'id' => $other->id, 'user_id' => $other->id, 'role' => 'ADMIN',
+            'current_password' => 'bezpieczne123', 'password' => 'nowehaslo123', 'password_confirmation' => 'nowehaslo123',
+        ])->assertRedirect('/account');
+        $this->assertTrue(Hash::check('nowehaslo123', $user->fresh()->password));
+        $this->assertSame('USER', $user->fresh()->role);
+        $this->assertSame($other->password, $other->fresh()->password);
     }
 
     private function createUser(string $role, string $email): User

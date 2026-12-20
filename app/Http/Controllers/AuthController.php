@@ -62,6 +62,24 @@ class AuthController extends Controller
         return redirect()->route('dashboard');
     }
 
+    public function updatePassword(Request $request)
+    {
+        $data = $request->validate([
+            'current_password' => ['bail', 'required', 'string', 'current_password'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user = $request->user();
+        if (Hash::check($data['password'], $user->password)) {
+            return back()->withErrors(['password' => 'Wybierz hasło inne niż aktualne.']);
+        }
+
+        $user->update(['password' => Hash::make($data['password'])]);
+        $request->session()->regenerate();
+
+        return redirect()->route('account')->with('status', 'Hasło zostało zmienione.');
+    }
+
     public function logout(Request $request)
     {
         Auth::logout();

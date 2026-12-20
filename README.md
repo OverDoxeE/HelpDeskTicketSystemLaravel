@@ -2,13 +2,21 @@
 
 ## Opis aplikacji
 
-HelpDesk służy do zgłaszania problemów informatycznych. W widoku **Szczegóły** można przeczytać opis i historię komentarzy oraz dodać komentarz o długości do 2000 znaków.
+HelpDesk służy do zgłaszania problemów informatycznych. Na liście każde zgłoszenie ma własny numer ID, priorytet i liczbę komentarzy. Zgłoszenia mogą mieć ten sam temat. W widoku **Szczegóły** można przeczytać opis i komentarze od najstarszego oraz dodać komentarz o długości do 2000 znaków.
+
+Przy tworzeniu zgłoszenia użytkownik wybiera priorytet **Niski**, **Normalny** (domyślny) lub **Wysoki**. Priorytet opisuje pilność sprawy. Po zapisaniu zgłoszenia tylko administrator może zmienić tę wartość w jego szczegółach.
 
 | Rola | Uprawnienia |
 | --- | --- |
 | USER | Tworzy zgłoszenia, przegląda i komentuje własne. |
 | TECHNICIAN | Przegląda i komentuje wszystkie zgłoszenia. Zmienia status tylko zgłoszeń przypisanych do siebie. |
 | ADMIN | Zarządza kontami, przegląda i komentuje wszystkie zgłoszenia. Może przypisać lub zmienić technika, usunąć przypisanie i usunąć zamknięte zgłoszenie wraz z komentarzami. |
+
+## Konto i logowanie
+
+Formularz rejestracji zawiera pola **Imię i nazwisko**, **Login**, **E-mail** i hasło z potwierdzeniem. Imię i nazwisko są zapisywane razem. Login ma od 3 do 30 znaków. Dozwolone są litery A–Z i a–z, cyfry, kropki, myślniki i podkreślenia. Aplikacja zapisuje login małymi literami, więc `Anna.K` i `anna.k` oznaczają ten sam login.
+
+W polu **Login lub e-mail** wpisz dowolny z tych dwóch identyfikatorów oraz podaj hasło w polu poniżej. Po zalogowaniu każda rola ma w menu stronę **Moje konto**. Znajdziesz tam swój login i formularz zmiany hasła. Podaj aktualne hasło, wpisz nowe (co najmniej 8 znaków), powtórz je i kliknij **Zmień hasło**. Przy kolejnym logowaniu użyj nowego hasła.
 
 ## Technologie
 
@@ -73,11 +81,11 @@ php artisan config:clear
 php artisan migrate
 ```
 
-Przy aktualizacji istniejącej instalacji wykonaj `php artisan migrate` z dotychczasowym plikiem `.env`. Nowe migracje dodają kolumnę `assigned_to` i tabelę `comments`. Dotychczasowe zgłoszenia zachowują autorów i statusy oraz początkowo mają oznaczenie **Nieprzypisane**.
+Przy aktualizacji istniejącej instalacji wykonaj `php artisan migrate` z dotychczasowym plikiem `.env`. Każde istniejące konto otrzyma login w formacie `user-ID`, np. `user-12` dla konta o ID 12. Nadal można się zalogować dotychczasowym e-mailem i hasłem. Istniejące zgłoszenia otrzymają priorytet **Normalny** i zachowają autorów, przypisania, statusy oraz komentarze.
 
 ## Konto administratora
 
-W lokalnym `.env` ustaw nazwę pierwszego administratora w `ADMIN_NAME`, jego wolny adres e-mail w `ADMIN_EMAIL` i własne hasło o długości co najmniej 8 znaków w `ADMIN_PASSWORD`. Wartości ze spacjami ujmij w cudzysłów. Samo zapisanie ustawień nie tworzy konta. Uruchom seeder:
+W lokalnym `.env` ustaw imię i nazwisko pierwszego administratora w `ADMIN_NAME`, wolny login w `ADMIN_USERNAME` (domyślnie `admin`), jego wolny adres e-mail w `ADMIN_EMAIL` i własne hasło o długości co najmniej 8 znaków w `ADMIN_PASSWORD`. Wartości ze spacjami ujmij w cudzysłów. Aby utworzyć konto, uruchom seeder:
 
 ```powershell
 php artisan db:seed

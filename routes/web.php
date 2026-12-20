@@ -20,6 +20,8 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
+    Route::view('/account', 'auth.account')->name('account');
+    Route::put('/account/password', [AuthController::class, 'updatePassword'])->name('account.password');
 
     Route::middleware('role:USER')->group(function () {
         Route::get('/my-tickets', [TicketController::class, 'mine'])->name('tickets.mine');
