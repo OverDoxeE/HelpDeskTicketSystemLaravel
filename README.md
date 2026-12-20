@@ -2,7 +2,13 @@
 
 ## Opis aplikacji
 
-HelpDesk służy do zgłaszania problemów informatycznych. Po zalogowaniu użytkownik (USER) widzi własne zgłoszenia i może dodać kolejne. Technik (TECHNICIAN) widzi zgłoszenia wszystkich osób i aktualizuje ich status. Administrator (ADMIN) zarządza kontami użytkowników i ma wgląd we wszystkie zgłoszenia.
+HelpDesk służy do zgłaszania problemów informatycznych. W widoku **Szczegóły** można przeczytać opis i historię komentarzy oraz dodać komentarz o długości do 2000 znaków.
+
+| Rola | Uprawnienia |
+| --- | --- |
+| USER | Tworzy zgłoszenia, przegląda i komentuje własne. |
+| TECHNICIAN | Przegląda i komentuje wszystkie zgłoszenia. Zmienia status tylko zgłoszeń przypisanych do siebie. |
+| ADMIN | Zarządza kontami, przegląda i komentuje wszystkie zgłoszenia. Może przypisać lub zmienić technika, usunąć przypisanie i usunąć zamknięte zgłoszenie wraz z komentarzami. |
 
 ## Technologie
 
@@ -67,6 +73,8 @@ php artisan config:clear
 php artisan migrate
 ```
 
+Przy aktualizacji istniejącej instalacji wykonaj `php artisan migrate` z dotychczasowym plikiem `.env`. Nowe migracje dodają kolumnę `assigned_to` i tabelę `comments`. Dotychczasowe zgłoszenia zachowują autorów i statusy oraz początkowo mają oznaczenie **Nieprzypisane**.
+
 ## Konto administratora
 
 W lokalnym `.env` ustaw nazwę pierwszego administratora w `ADMIN_NAME`, jego wolny adres e-mail w `ADMIN_EMAIL` i własne hasło o długości co najmniej 8 znaków w `ADMIN_PASSWORD`. Wartości ze spacjami ujmij w cudzysłów. Samo zapisanie ustawień nie tworzy konta. Uruchom seeder:
@@ -90,8 +98,9 @@ Otwórz [HelpDesk na porcie 8000](http://127.0.0.1:8000). Pozostaw terminal otwa
 1. Zaloguj się danymi administratora. Wybierz **Użytkownicy → Dodaj użytkownika**, wypełnij formularz i wybierz rolę **TECHNICIAN**. Wróć do listy i otwórz **Podgląd**, aby sprawdzić dane.
 2. Wyloguj się i wybierz **Rejestracja**. Utwórz konto użytkownika. Po rejestracji otworzy się lista **Moje zgłoszenia**.
 3. Kliknij **Dodaj zgłoszenie**, wpisz temat i opis, a następnie zapisz formularz. Na liście pojawi się zgłoszenie ze statusem **Nowe**.
-4. Wyloguj się i zaloguj jako technik. W **Wszystkie zgłoszenia** znajdź temat, wybierz **W trakcie** i kliknij **Zapisz**.
-5. Zaloguj się ponownie jako autor i sprawdź status. Administrator może zobaczyć to samo zgłoszenie, wybierając **Zgłoszenia** w menu.
+4. Jako administrator otwórz **Zgłoszenia**, wybierz technika i kliknij **Zapisz przypisanie**. W tym samym formularzu możesz później wybrać inną osobę lub **Nieprzypisane**.
+5. Zaloguj się jako przypisany technik. Otwórz **Szczegóły**, zmień status na **W trakcie** i zapisz. Dodaj komentarz z pytaniem do autora.
+6. Jako autor otwórz **Moje zgłoszenia → Szczegóły**, przeczytaj komentarz i dodaj odpowiedź. Po zmianie statusu na **Zamknięte** przez przypisanego technika administrator może wybrać **Usuń zgłoszenie** na liście i potwierdzić usunięcie.
 
 Testy automatyczne uruchom poleceniem `php artisan test`. Domyślna konfiguracja PHPUnit korzysta z SQLite w pamięci.
 
@@ -111,6 +120,6 @@ Testy automatyczne uruchom poleceniem `php artisan test`. Domyślna konfiguracja
 | Routing stron i przypisanie middleware do tras | `routes/web.php` |
 | Sprawdzanie ról | `app/Http/Middleware/RoleMiddleware.php` |
 | Kontrolery logowania, użytkowników i zgłoszeń | `app/Http/Controllers/` |
-| Modele Eloquent `User` i `Ticket` | `app/Models/` |
+| Modele Eloquent `User`, `Ticket` i `Comment` | `app/Models/` |
 | Widoki Blade i wspólny layout | `resources/views/` |
 | Migracje tabel | `database/migrations/` |
