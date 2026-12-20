@@ -127,6 +127,24 @@ Testy automatyczne uruchom poleceniem `php artisan test`. Domyślna konfiguracja
 | --- | --- |
 | Routing stron i przypisanie middleware do tras | `routes/web.php` |
 | Sprawdzanie ról | `app/Http/Middleware/RoleMiddleware.php` |
+
+Wykorzystanie narzędzi AI
+
+Podczas realizacji projektu korzystano ze wsparcia narzędzi sztucznej inteligencji, w tym GPT-6.2 Astra oraz OpenAI Codex.
+
+Narzędzia AI wykorzystano do:
+
+    wsparcia przy projektowaniu i implementacji wybranych funkcjonalności aplikacji;
+
+    wyszukiwania i analizy możliwych rozwiązań programistycznych;
+
+    przygotowania i weryfikacji testów automatycznych;
+
+    opracowania dokumentacji technicznej oraz instrukcji uruchomienia;
+
+    analizy błędów i usprawniania istniejącego kodu.
+
+Działanie aplikacji oraz zastosowane rozwiązania są weryfikowane podczas lokalnych testów i analizy kodu źródłowego.
 | Kontrolery logowania, użytkowników i zgłoszeń | `app/Http/Controllers/` |
 | Modele Eloquent `User`, `Ticket` i `Comment` | `app/Models/` |
 | Widoki Blade i wspólny layout | `resources/views/` |
