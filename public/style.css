@@ -178,6 +178,11 @@ td a {
 .description {
     white-space: pre-wrap;
     min-width: 180px;
+    overflow-wrap: anywhere;
+}
+
+article.form-card {
+    margin-bottom: 12px;
 }
 
 .status-form {

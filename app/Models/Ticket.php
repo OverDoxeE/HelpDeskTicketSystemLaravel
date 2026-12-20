@@ -26,4 +26,10 @@ class Ticket extends Model
     {
         return $this->hasMany(Comment::class)->orderBy('created_at')->orderBy('id');
     }
+
+    public function isVisibleTo(User $user): bool
+    {
+        return in_array($user->role, ['ADMIN', 'TECHNICIAN'], true)
+            || ($user->role === 'USER' && $this->user_id === $user->id);
+    }
 }

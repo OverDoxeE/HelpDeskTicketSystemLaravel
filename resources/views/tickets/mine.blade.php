@@ -17,6 +17,8 @@
                         <th scope="col">Opis</th>
                         <th scope="col">Status</th>
                         <th scope="col">Data dodania</th>
+                        <th scope="col">Przypisany technik</th>
+                        <th scope="col">Działania</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -26,6 +28,8 @@
                             <td class="description">{{ $ticket->description }}</td>
                             <td>{{ $ticket->status }}</td>
                             <td>{{ $ticket->created_at->format('d.m.Y H:i') }}</td>
+                            <td>{{ $ticket->technician?->name ?? 'Nieprzypisane' }}</td>
+                            <td><a href="{{ route('tickets.show', $ticket) }}">Szczegóły</a></td>
                         </tr>
                     @endforeach
                 </tbody>

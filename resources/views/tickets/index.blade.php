@@ -17,6 +17,8 @@
                         <th scope="col">Autor</th>
                         <th scope="col">Data dodania</th>
                         <th scope="col">Status</th>
+                        <th scope="col">Przypisany technik</th>
+                        <th scope="col">Działania</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -27,20 +29,41 @@
                             <td>{{ $ticket->user->name }}<br>{{ $ticket->user->email }}</td>
                             <td>{{ $ticket->created_at->format('d.m.Y H:i') }}</td>
                             <td>
-                                @if (auth()->user()->role === 'TECHNICIAN')
-                                    <form method="POST" action="{{ route('tickets.update', $ticket) }}" class="status-form">
-                                        @csrf
-                                        @method('PUT')
-                                        <label for="status-{{ $ticket->id }}">Status zgłoszenia</label>
-                                        <select id="status-{{ $ticket->id }}" name="status" required>
-                                            @foreach (['Nowe', 'W trakcie', 'Zamknięte'] as $status)
-                                                <option value="{{ $status }}" @selected($ticket->status === $status)>{{ $status }}</option>
-                                            @endforeach
-                                        </select>
-                                        <button type="submit">Zapisz</button>
-                                    </form>
+                                @if (auth()->user()->role === 'TECHNICIAN' && $ticket->assigned_to === auth()->id())
+                                    @include('tickets._status-form')
                                 @else
                                     {{ $ticket->status }}
+                                @endif
+                            </td>
+                            <td>
+                                @if (auth()->user()->role === 'ADMIN')
+                                    <form method="POST" action="{{ route('tickets.assign', $ticket) }}" class="status-form">
+                                        @csrf
+                                        @method('PUT')
+                                        <label for="technician-{{ $ticket->id }}">Technik</label>
+                                        <select id="technician-{{ $ticket->id }}" name="assigned_to">
+                                            <option value="" @selected($ticket->assigned_to === null)>Nieprzypisane</option>
+                                            @foreach ($technicians as $technician)
+                                                <option value="{{ $technician->id }}" @selected($ticket->assigned_to === $technician->id)>
+                                                    {{ $technician->name }} ({{ $technician->email }})
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <button type="submit">Zapisz przypisanie</button>
+                                    </form>
+                                @else
+                                    {{ $ticket->technician?->name ?? 'Nieprzypisane' }}
+                                @endif
+                            </td>
+                            <td>
+                                <a href="{{ route('tickets.show', $ticket) }}">Szczegóły</a>
+                                @if (auth()->user()->role === 'ADMIN' && $ticket->status === 'Zamknięte')
+                                    <form method="POST" action="{{ route('tickets.destroy', $ticket) }}"
+                                          onsubmit="return confirm('Usunąć zgłoszenie wraz z jego komentarzami?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="button-danger">Usuń zgłoszenie</button>
+                                    </form>
                                 @endif
                             </td>
                         </tr>

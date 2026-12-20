@@ -2,6 +2,8 @@
 
 return [
     'required' => 'Pole :attribute jest wymagane.',
+    'present' => 'Brakuje pola :attribute.',
+    'integer' => 'Pole :attribute musi zawierać liczbę całkowitą.',
     'string' => 'Pole :attribute musi być tekstem.',
     'email' => 'Podaj poprawny adres e-mail.',
     'unique' => 'Podany :attribute jest już zajęty.',
@@ -21,5 +23,7 @@ return [
         'title' => 'temat',
         'description' => 'opis',
         'status' => 'status',
+        'content' => 'treść komentarza',
+        'assigned_to' => 'przypisany technik',
     ],
 ];

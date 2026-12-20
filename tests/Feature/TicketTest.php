@@ -59,6 +59,7 @@ class TicketTest extends TestCase
         $ticket = Ticket::create([
             'user_id' => $user->id,
             'title' => 'Awaria poczty',
+            'assigned_to' => $technician->id,
             'description' => 'Nie mogę odebrać wiadomości.',
             'status' => 'Nowe',
         ]);
@@ -105,7 +106,7 @@ class TicketTest extends TestCase
         $this->actingAs($admin)->get('/users')->assertOk()->assertSee(route('tickets.index'));
         $this->get('/tickets')->assertOk()
             ->assertSee($ticket->title)->assertSee($user->email)->assertSee($ticket->status)
-            ->assertDontSee(route('tickets.update', $ticket));
+            ->assertDontSee('name="status"', false);
         $this->put('/tickets/'.$ticket->id, ['status' => 'Zamknięte'])->assertForbidden();
 
         foreach (['TECHNICIAN', 'ADMIN'] as $role) {

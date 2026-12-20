@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -67,7 +69,12 @@ class UserController extends Controller
             unset($data['password']);
         }
 
-        $user->update($data);
+        DB::transaction(function () use ($user, $data) {
+            $user->update($data);
+            if ($user->wasChanged('role') && $user->role !== 'TECHNICIAN') {
+                Ticket::where('assigned_to', $user->id)->update(['assigned_to' => null]);
+            }
+        });
 
         if ($user->id === $request->user()->id) {
             return redirect()->route('dashboard')->with('status', 'Twoje konto zostało zaktualizowane.');
@@ -89,6 +96,10 @@ class UserController extends Controller
 
         if ($user->tickets()->exists()) {
             return back()->with('error', 'Nie można usunąć użytkownika, który ma zgłoszenia.');
+        }
+
+        if ($user->comments()->exists()) {
+            return back()->with('error', 'Nie można usunąć użytkownika, który ma komentarze.');
         }
 
         $user->delete();

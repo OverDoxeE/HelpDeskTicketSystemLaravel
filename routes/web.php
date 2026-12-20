@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -28,10 +29,15 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/tickets', [TicketController::class, 'index'])
         ->middleware('role:TECHNICIAN,ADMIN')->name('tickets.index');
+    Route::get('/tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
+    Route::post('/tickets/{ticket}/comments', [CommentController::class, 'store'])->name('comments.store');
     Route::put('/tickets/{ticket}', [TicketController::class, 'update'])
         ->middleware('role:TECHNICIAN')->name('tickets.update');
 
     Route::middleware('role:ADMIN')->group(function () {
+        Route::put('/tickets/{ticket}/assignment', [TicketController::class, 'assign'])->name('tickets.assign');
+        Route::delete('/tickets/{ticket}', [TicketController::class, 'destroy'])->name('tickets.destroy');
+
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
