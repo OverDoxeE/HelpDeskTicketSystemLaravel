@@ -18,6 +18,7 @@ class DatabaseSeederTest extends TestCase
 
         $admin = User::where('email', 'admin@example.com')->firstOrFail();
         $this->assertSame('ADMIN', $admin->role);
+        $this->assertSame(strtolower(config('admin.username')), $admin->username);
         $this->assertTrue(Hash::check('bezpieczne123', $admin->password));
 
         config(['admin.name' => 'Inne imię', 'admin.password' => 'innehaslo123']);
@@ -32,6 +33,7 @@ class DatabaseSeederTest extends TestCase
     {
         $user = User::create([
             'name' => 'Anna',
+            'username' => 'anna',
             'email' => 'anna@example.com',
             'password' => Hash::make('hasloanny123'),
             'role' => 'USER',
@@ -48,8 +50,8 @@ class DatabaseSeederTest extends TestCase
 
     public function test_seeder_requires_all_admin_settings(): void
     {
-        foreach (['name', 'email', 'password'] as $missing) {
-            config(['admin.name' => 'Administrator', 'admin.email' => 'admin@example.com', 'admin.password' => 'bezpieczne123']);
+        foreach (['name', 'username', 'email', 'password'] as $missing) {
+            config(['admin.name' => 'Administrator', 'admin.username' => 'admin', 'admin.email' => 'admin@example.com', 'admin.password' => 'bezpieczne123']);
             config(['admin.'.$missing => '']);
 
             $this->seed();

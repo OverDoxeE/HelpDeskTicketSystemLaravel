@@ -8,8 +8,8 @@
         <form method="POST" action="{{ route('login.store') }}">
             @csrf
 
-            <label for="email">E-mail</label>
-            <input id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="email" required autofocus>
+            <label for="login">Login lub e-mail</label>
+            <input id="login" type="text" name="login" value="{{ old('login') }}" autocomplete="username" required autofocus>
 
             <label for="password">Hasło</label>
             <input id="password" type="password" name="password" autocomplete="current-password" required>

@@ -168,6 +168,7 @@ class TicketWorkflowTest extends TestCase
         $this->ticket->update(['assigned_to' => $technician->id]);
         $this->put(route('users.update', $technician), [
             'name' => $technician->name, 'email' => $technician->email, 'role' => 'USER',
+            'username' => $technician->username,
         ])->assertSessionHasNoErrors();
         $this->assertNull($this->ticket->fresh()->assigned_to);
 
@@ -243,6 +244,7 @@ class TicketWorkflowTest extends TestCase
     {
         return User::create([
             'name' => $name, 'role' => $role, 'email' => strtolower($name).'@example.com',
+            'username' => strtolower($name),
             'password' => Hash::make('bezpieczne123'),
         ]);
     }

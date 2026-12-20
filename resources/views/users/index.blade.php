@@ -13,7 +13,8 @@
             <table>
                 <thead>
                     <tr>
-                        <th scope="col">Imię</th>
+                        <th scope="col">Imię i nazwisko</th>
+                        <th scope="col">Login</th>
                         <th scope="col">E-mail</th>
                         <th scope="col">Rola</th>
                         <th scope="col">Operacje</th>
@@ -23,6 +24,7 @@
                     @foreach ($users as $user)
                         <tr>
                             <td>{{ $user->name }}</td>
+                            <td>{{ $user->username }}</td>
                             <td>{{ $user->email }}</td>
                             <td>{{ $user->role }}</td>
                             <td>

@@ -16,15 +16,17 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
+        $request->mergeIfMissing(['login' => $request->input('email')]);
         $data = $request->validate([
-            'email' => ['required', 'email'],
+            'login' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($data)) {
+        $field = str_contains($data['login'], '@') ? 'email' : 'username';
+        if (! Auth::attempt([$field => $data['login'], 'password' => $data['password']])) {
             return back()
-                ->withErrors(['email' => 'Nieprawidłowy adres e-mail lub hasło.'])
-                ->onlyInput('email');
+                ->withErrors(['login' => 'Nieprawidłowy login, adres e-mail lub hasło.'])
+                ->onlyInput('login');
         }
 
         $request->session()->regenerate();
@@ -41,12 +43,14 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'username' => User::usernameRules(),
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
         $user = User::create([
             'name' => $data['name'],
+            'username' => $data['username'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
             'role' => 'USER',

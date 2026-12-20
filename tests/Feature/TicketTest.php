@@ -128,6 +128,7 @@ class TicketTest extends TestCase
         return User::create([
             'name' => 'Anna Kowalska',
             'email' => $email,
+            'username' => strstr($email, '@', true),
             'password' => Hash::make('bezpieczne123'),
             'role' => $role,
         ]);

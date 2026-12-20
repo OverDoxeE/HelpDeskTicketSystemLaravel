@@ -5,8 +5,10 @@
 @section('content')
     <h1>Podgląd użytkownika</h1>
     <dl>
-        <dt>Imię</dt>
+        <dt>Imię i nazwisko</dt>
         <dd>{{ $user->name }}</dd>
+        <dt>Login</dt>
+        <dd>{{ $user->username }}</dd>
         <dt>E-mail</dt>
         <dd>{{ $user->email }}</dd>
         <dt>Rola</dt>

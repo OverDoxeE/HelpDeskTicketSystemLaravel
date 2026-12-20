@@ -19,6 +19,7 @@ class UserManagementTest extends TestCase
         $this->get('/users/create')->assertOk();
         $response = $this->post('/users', [
             'name' => 'Jan Nowak',
+            'username' => 'Jan.Nowak',
             'email' => 'jan@example.com',
             'password' => 'bezpieczne123',
             'password_confirmation' => 'bezpieczne123',
@@ -28,11 +29,13 @@ class UserManagementTest extends TestCase
         $user = User::where('email', 'jan@example.com')->firstOrFail();
         $response->assertRedirectToRoute('users.show', $user);
         $this->assertTrue(Hash::check('bezpieczne123', $user->password));
+        $this->assertSame('jan.nowak', $user->username);
         $this->get('/users/'.$user->id)->assertOk()->assertSee('Jan Nowak');
         $this->get('/users/'.$user->id.'/edit')->assertOk();
 
         $this->put('/users/'.$user->id, [
             'name' => 'Jan Technik',
+            'username' => 'Jan.Technik',
             'email' => 'jan.technik@example.com',
             'password' => 'nowehaslo123',
             'password_confirmation' => 'nowehaslo123',
@@ -41,12 +44,14 @@ class UserManagementTest extends TestCase
 
         $user->refresh();
         $this->assertSame('Jan Technik', $user->name);
+        $this->assertSame('jan.technik', $user->username);
         $this->assertSame('jan.technik@example.com', $user->email);
         $this->assertSame('TECHNICIAN', $user->role);
         $this->assertTrue(Hash::check('nowehaslo123', $user->password));
 
         $this->put('/users/'.$user->id, [
             'name' => $user->name,
+            'username' => $user->username,
             'email' => $user->email,
             'password' => '',
             'password_confirmation' => '',
@@ -64,7 +69,7 @@ class UserManagementTest extends TestCase
         $admin = $this->createUser('ADMIN', 'admin@example.com');
         $other = $this->createUser('USER', 'anna@example.com');
         $this->actingAs($admin)->post('/users', [])
-            ->assertSessionHasErrors(['name', 'email', 'password', 'role']);
+            ->assertSessionHasErrors(['name', 'username', 'email', 'password', 'role']);
 
         $this->post('/users', [
             'name' => 'Jan',
@@ -94,12 +99,23 @@ class UserManagementTest extends TestCase
         $this->assertSame('USER', $other->fresh()->role);
     }
 
+    public function test_admin_cannot_reuse_another_accounts_login(): void
+    {
+        $admin = $this->createUser('ADMIN', 'admin@example.com');
+        $user = $this->createUser('USER', 'anna@example.com');
+        $this->actingAs($admin)->put(route('users.update', $user), [
+            'name' => $user->name, 'username' => 'ADmin', 'email' => $user->email, 'role' => $user->role,
+        ])->assertSessionHasErrors('username');
+        $this->assertSame('anna', $user->fresh()->username);
+    }
+
     public function test_admin_cannot_delete_self_or_demote_the_last_admin(): void
     {
         $admin = $this->createUser('ADMIN', 'admin@example.com');
         $this->actingAs($admin)->delete('/users/'.$admin->id)->assertRedirect();
         $this->put('/users/'.$admin->id, [
             'name' => $admin->name,
+            'username' => $admin->username,
             'email' => $admin->email,
             'role' => 'USER',
         ])->assertRedirect();
@@ -135,6 +151,7 @@ class UserManagementTest extends TestCase
 
         $this->actingAs($admin)->put('/users/'.$admin->id, [
             'name' => $admin->name,
+            'username' => $admin->username,
             'email' => $admin->email,
             'role' => 'USER',
         ])->assertRedirect('/dashboard');
@@ -178,6 +195,7 @@ class UserManagementTest extends TestCase
         return User::create([
             'name' => 'Anna Kowalska',
             'email' => $email,
+            'username' => strstr($email, '@', true),
             'password' => Hash::make('bezpieczne123'),
             'role' => $role,
         ]);

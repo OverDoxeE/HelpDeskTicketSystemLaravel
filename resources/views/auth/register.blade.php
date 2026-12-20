@@ -8,8 +8,11 @@
         <form method="POST" action="{{ route('register.store') }}">
             @csrf
 
-            <label for="name">Imię</label>
-            <input id="name" type="text" name="name" value="{{ old('name') }}" maxlength="255" autocomplete="given-name" required autofocus>
+            <label for="name">Imię i nazwisko</label>
+            <input id="name" type="text" name="name" value="{{ old('name') }}" maxlength="255" autocomplete="name" required autofocus>
+
+            <label for="username">Login</label>
+            <input id="username" type="text" name="username" value="{{ old('username') }}" minlength="3" maxlength="30" autocomplete="username" required>
 
             <label for="email">E-mail</label>
             <input id="email" type="email" name="email" value="{{ old('email') }}" maxlength="255" autocomplete="email" required>
