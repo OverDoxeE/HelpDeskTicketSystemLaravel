@@ -187,6 +187,58 @@ class TicketWorkflowTest extends TestCase
         $this->assertModelExists($comment);
     }
 
+    public function test_creation_accepts_a_priority_and_defaults_to_normal_for_duplicate_titles(): void
+    {
+        $fields = ['title' => $this->ticket->title, 'description' => 'Druga drukarka'];
+        $this->actingAs($this->author)->get('/my-tickets/create')->assertSee('selected>Normalny</option>', false);
+        $this->post('/my-tickets', $fields)->assertSessionHasNoErrors();
+        $this->post('/my-tickets', $fields + ['priority' => 'Wysoki'])->assertSessionHasNoErrors();
+        $this->assertSame(['Normalny', 'Normalny', 'Wysoki'], Ticket::orderBy('id')->pluck('priority')->all());
+        $this->post('/my-tickets', $fields + ['priority' => 'Pilny'])->assertSessionHasErrors('priority');
+        $this->assertDatabaseCount('tickets', 3);
+    }
+
+    public function test_only_admin_changes_priority_independently_of_status_and_assignment(): void
+    {
+        $tech = $this->account('Technik', 'TECHNICIAN');
+        $this->ticket->update(['assigned_to' => $tech->id, 'status' => 'W trakcie']);
+        $url = route('tickets.priority', $this->ticket);
+        foreach ([$this->author, $tech] as $user) {
+            $this->actingAs($user)->put($url, ['priority' => 'Wysoki'])->assertForbidden();
+        }
+        $this->actingAs($this->account('Admin', 'ADMIN'))->put($url, ['priority' => 'Pilny'])
+            ->assertSessionHasErrors('priority');
+        $this->assertSame('Normalny', $this->ticket->fresh()->priority);
+        $this->put($url, ['priority' => 'Niski', 'status' => 'Nowe', 'assigned_to' => null])
+            ->assertRedirectToRoute('tickets.show', $this->ticket);
+        $this->assertDatabaseHas('tickets', [
+            'id' => $this->ticket->id, 'priority' => 'Niski', 'status' => 'W trakcie', 'assigned_to' => $tech->id,
+        ]);
+    }
+
+    public function test_lists_show_each_tickets_id_priority_and_comment_count(): void
+    {
+        $second = $this->author->tickets()->create([
+            'title' => $this->ticket->title, 'description' => 'Inna drukarka', 'priority' => 'Wysoki',
+        ]);
+        foreach (['Pierwsza uwaga', 'Druga uwaga'] as $content) {
+            $second->comments()->create(['user_id' => $this->author->id, 'content' => $content]);
+        }
+        foreach ([$this->author, $this->account('Technik', 'TECHNICIAN'), $this->account('Admin', 'ADMIN')] as $user) {
+            $list = $user->role === 'USER' ? '/my-tickets' : '/tickets';
+            $response = $this->actingAs($user)->get($list)->assertOk();
+            foreach ([[$this->ticket, 0], [$second, 2]] as [$ticket, $count]) {
+                $this->assertMatchesRegularExpression(
+                    '~<td>#'.$ticket->id.'</td>\s*<td>'.$ticket->title.'</td>\s*<td>'.$ticket->priority.'</td>\s*<td>'.$count.'</td>~u',
+                    $response->getContent()
+                );
+            }
+        }
+        $this->get(route('tickets.show', $second))->assertSee('#'.$second->id)
+            ->assertSeeInOrder(['Pierwsza uwaga', 'Druga uwaga']);
+        $this->get(route('tickets.show', $this->ticket))->assertDontSee('Pierwsza uwaga')->assertDontSee('Druga uwaga');
+    }
+
     private function account(string $name, string $role): User
     {
         return User::create([

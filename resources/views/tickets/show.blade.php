@@ -4,7 +4,7 @@
 
 @section('content')
     <p><a href="{{ route(auth()->user()->role === 'USER' ? 'tickets.mine' : 'tickets.index') }}">Wróć do listy zgłoszeń</a></p>
-    <h1>{{ $ticket->title }}</h1>
+    <h1>#{{ $ticket->id }} — {{ $ticket->title }}</h1>
     <dl class="form-card">
         <dt>Opis</dt>
         <dd class="description">{{ $ticket->description }}</dd>
@@ -22,6 +22,23 @@
         </dd>
         <dt>Przypisany technik</dt>
         <dd>{{ $ticket->technician?->name ?? 'Nieprzypisane' }}</dd>
+        <dt>Priorytet</dt>
+        <dd>
+            @if (auth()->user()->role === 'ADMIN')
+                <form method="POST" action="{{ route('tickets.priority', $ticket) }}">
+                    @csrf
+                    @method('PUT')
+                    <select name="priority" aria-label="Priorytet" required>
+                        @foreach (\App\Models\Ticket::PRIORITIES as $priority)
+                            <option @selected($ticket->priority === $priority)>{{ $priority }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit">Zapisz priorytet</button>
+                </form>
+            @else
+                {{ $ticket->priority }}
+            @endif
+        </dd>
     </dl>
 
     <h2>Komentarze</h2>

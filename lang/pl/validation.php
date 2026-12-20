@@ -23,6 +23,7 @@ return [
         'title' => 'temat',
         'description' => 'opis',
         'status' => 'status',
+        'priority' => 'priorytet',
         'content' => 'treść komentarza',
         'assigned_to' => 'przypisany technik',
     ],

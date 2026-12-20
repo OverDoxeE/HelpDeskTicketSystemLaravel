@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ticket extends Model
 {
-    protected $fillable = ['user_id', 'title', 'description', 'status', 'assigned_to'];
+    public const PRIORITIES = ['Niski', 'Normalny', 'Wysoki'];
+
+    protected $fillable = ['user_id', 'title', 'description', 'status', 'assigned_to', 'priority'];
 
     protected $casts = ['assigned_to' => 'integer', 'user_id' => 'integer'];
 

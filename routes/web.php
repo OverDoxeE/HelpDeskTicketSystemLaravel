@@ -35,6 +35,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:TECHNICIAN')->name('tickets.update');
 
     Route::middleware('role:ADMIN')->group(function () {
+        Route::put('/tickets/{ticket}/priority', [TicketController::class, 'updatePriority'])->name('tickets.priority');
         Route::put('/tickets/{ticket}/assignment', [TicketController::class, 'assign'])->name('tickets.assign');
         Route::delete('/tickets/{ticket}', [TicketController::class, 'destroy'])->name('tickets.destroy');
 

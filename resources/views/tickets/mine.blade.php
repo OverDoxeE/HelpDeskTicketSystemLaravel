@@ -13,7 +13,10 @@
             <table>
                 <thead>
                     <tr>
+                        <th scope="col">ID</th>
                         <th scope="col">Temat</th>
+                        <th scope="col">Priorytet</th>
+                        <th scope="col">Komentarze</th>
                         <th scope="col">Opis</th>
                         <th scope="col">Status</th>
                         <th scope="col">Data dodania</th>
@@ -24,7 +27,10 @@
                 <tbody>
                     @foreach ($tickets as $ticket)
                         <tr>
+                            <td>#{{ $ticket->id }}</td>
                             <td>{{ $ticket->title }}</td>
+                            <td>{{ $ticket->priority }}</td>
+                            <td>{{ $ticket->comments_count }}</td>
                             <td class="description">{{ $ticket->description }}</td>
                             <td>{{ $ticket->status }}</td>
                             <td>{{ $ticket->created_at->format('d.m.Y H:i') }}</td>

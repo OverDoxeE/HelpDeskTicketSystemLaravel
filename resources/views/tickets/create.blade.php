@@ -13,6 +13,13 @@
         <label for="description">Opis</label>
         <textarea id="description" name="description" rows="6" required>{{ old('description') }}</textarea>
 
+        <label for="priority">Priorytet</label>
+        <select id="priority" name="priority" required>
+            @foreach (\App\Models\Ticket::PRIORITIES as $priority)
+                <option @selected(old('priority', 'Normalny') === $priority)>{{ $priority }}</option>
+            @endforeach
+        </select>
+
         <div class="form-actions">
             <button type="submit">Dodaj zgłoszenie</button>
             <a href="{{ route('tickets.mine') }}">Wróć do moich zgłoszeń</a>

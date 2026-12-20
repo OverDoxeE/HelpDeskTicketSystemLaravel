@@ -6,13 +6,14 @@ use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class TicketController extends Controller
 {
     public function index(Request $request)
     {
-        $tickets = Ticket::with(['user', 'technician'])->latest()->get();
+        $tickets = Ticket::with(['user', 'technician'])->withCount('comments')->latest()->get();
         $technicians = $request->user()->role === 'ADMIN'
             ? User::where('role', 'TECHNICIAN')->orderBy('name')->get()
             : collect();
@@ -22,7 +23,7 @@ class TicketController extends Controller
 
     public function mine(Request $request)
     {
-        $tickets = $request->user()->tickets()->with('technician')->latest()->get();
+        $tickets = $request->user()->tickets()->with('technician')->withCount('comments')->latest()->get();
 
         return view('tickets.mine', compact('tickets'));
     }
@@ -45,11 +46,13 @@ class TicketController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
+            'priority' => ['sometimes', 'required', Rule::in(Ticket::PRIORITIES)],
         ]);
 
         $request->user()->tickets()->create([
             'title' => $data['title'],
             'description' => $data['description'],
+            'priority' => $data['priority'] ?? 'Normalny',
             'status' => 'Nowe',
         ]);
 
@@ -88,6 +91,16 @@ class TicketController extends Controller
         });
 
         return redirect()->route('tickets.index')->with('status', 'Zapisano przypisanie technika.');
+    }
+
+    public function updatePriority(Request $request, Ticket $ticket)
+    {
+        $data = $request->validate([
+            'priority' => ['required', Rule::in(Ticket::PRIORITIES)],
+        ]);
+        $ticket->update($data);
+
+        return redirect()->route('tickets.show', $ticket)->with('status', 'Zapisano priorytet zgłoszenia.');
     }
 
     public function destroy(Ticket $ticket)
